@@ -4,6 +4,15 @@ Device configuration for building **PBRP 4.0** (`android-12.1`) for the **Samsun
 
 Based on [TeamWin/android_device_samsung_gts9u](https://github.com/TeamWin/android_device_samsung_gts9u) (`android-12.1`).
 
+## Screenshots
+| Main | Settings |
+| :---: | :---: |
+| ![Main](screenshots/main.png) | ![Settings](screenshots/settings.png) |
+
+| Themes (Customizations) |
+| :---: |
+| ![Themes](screenshots/themes.png) |
+
 ## Features & Fixes
 - **Landscape touch fixed** (`RECOVERY_TOUCHSCREEN_SWAP_XY` + `RECOVERY_TOUCHSCREEN_FLIP_Y`), wired into Soong `libminuitwrp_defaults.go`
 - **Odin-compatible image** — AVB hash footer (`SHA256_RSA4096`) padded to exact `/dev/block/by-name/recovery` size (`109,576,192` bytes) and `ustar`-formatted `recovery.tar`
