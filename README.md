@@ -14,14 +14,13 @@ Based on [TeamWin/android_device_samsung_gts9u](https://github.com/TeamWin/andro
 | ![Themes](screenshots/themes.png) |
 
 ## Features & Fixes
-- **Landscape touch fixed** (`RECOVERY_TOUCHSCREEN_SWAP_XY` + `RECOVERY_TOUCHSCREEN_FLIP_Y`), wired into Soong `libminuitwrp_defaults.go`
-- **Odin-compatible image** — AVB hash footer (`SHA256_RSA4096`) padded to exact `/dev/block/by-name/recovery` size (`109,576,192` bytes) and `ustar`-formatted `recovery.tar`
-- **`adb reboot` / BCB fixed** — `/etc/recovery.fstab` included so `init` locates `/misc` properly
-- **Flashlight fixed** — `PB_TORCH_PATH="/sys/class/leds/led:torch_0"` (PM8550) + fixed `torch_` autodetect bug in `action.cpp`
-- **UI scaling & layout fixes** — `retainaspect="1"` for nav/button icons, fixed repeating slider handle, centered Settings/Wipe tab indicators, expanded Settings tab touch targets (`548 × 160 px`)
-- **Storage auto-mount** — `/data` auto-mounts on boot and bind-mounts `/data/media/0` → `/sdcard` (external SD moved to `/external_sd` to avoid collision)
 - **MTP auto-enabled on boot** — `ffs.mtp` as `f1`, `ffs.adb` as `f2`, waits for `sys.usb.ffs.mtp.ready=1`, uses standard `18D1:4EE2` USB ID (fixes Linux `libmtp`/`kiod6` crash)
 - **5 Built-in Themes** (under **Customizations**): **Default**, **Blue**, **AMOLED Black**, **White**, and **Yellow** (persisted via `pb_ui_theme`)
+
+## Bugs and Issues
+
+- **Themes are experimental.**
+- **Basic recovery features work fine.**
 
 ## Building Locally
 ```bash
