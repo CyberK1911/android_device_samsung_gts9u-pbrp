@@ -1,0 +1,536 @@
+diff --git a/gui/action.cpp b/gui/action.cpp
+index daf579d..fb2af58 100755
+--- a/gui/action.cpp
++++ b/gui/action.cpp
+@@ -2441,7 +2441,7 @@ int GUIAction::flashlight(std::string arg __unused)
+ 		while ((de = readdir(d)) != NULL)
+ 		{
+ 			file = de->d_name;
+-			if(file.find("torch") != string::npos || file.find("torch_"))
++			if (file.find("torch") != string::npos)
+ 			{
+ 				flashpath = flashp1 + "/" + file + bright;
+ 				break;
+diff --git a/gui/pages.cpp b/gui/pages.cpp
+index 13c216b..eff5519 100755
+--- a/gui/pages.cpp
++++ b/gui/pages.cpp
+@@ -1046,6 +1046,10 @@ int PageSet::LoadVariables(xml_node<>* vars)
+ 				child = child->next_sibling("variable");
+ 				continue;
+ 			}
++			if (strcmp(name->value(), "pb_ui_theme") == 0 && !DataManager::GetStrValue("pb_ui_theme").empty()) {
++				child = child->next_sibling("variable");
++				continue;
++			}
+ 			p = persist ? atoi(persist->value()) : 0;
+ 			string temp = value->value();
+ 			string valstr = gui_parse_text(temp);
+@@ -1077,6 +1081,84 @@ int PageSet::LoadVariables(xml_node<>* vars)
+ 
+ 		child = child->next_sibling("variable");
+ 	}
++	// Apply persisted PBRP UI theme palette
++	{
++		string ui_theme;
++		DataManager::GetValue("pb_ui_theme", ui_theme);
++		if (ui_theme == "blue") {
++			DataManager::SetValue("background_color", "#0A1628");
++			DataManager::SetValue("background_color2", "#07101E");
++			DataManager::SetValue("theme_color", "#0D2342");
++			DataManager::SetValue("front_color", "#0D2342");
++			DataManager::SetValue("accent_color", "#7F0D2342");
++			DataManager::SetValue("accent_color2", "#1E4B85");
++			DataManager::SetValue("text_color", "#FFFFFF");
++			DataManager::SetValue("sub_header_color", "#90B8E8");
++			DataManager::SetValue("text_main_button_color", "#FFFFFF");
++			DataManager::SetValue("text_button_color", "#FFFFFF");
++			DataManager::SetValue("highlight_color", "#0A162880");
++			DataManager::SetValue("highlight_color_subbutton", "#0F203880");
++			DataManager::SetValue("caps_highlight_color", "#152B4A80");
++			DataManager::SetValue("highlight", "#2196F3");
++			DataManager::SetValue("fileselector_linecolor", "#07101E");
++			DataManager::SetValue("fileselector_linecolor2", "#64B5F6");
++			DataManager::SetValue("fileselector_highlight_color", "#1E4B85");
++		} else if (ui_theme == "amoled") {
++			DataManager::SetValue("background_color", "#000000");
++			DataManager::SetValue("background_color2", "#000000");
++			DataManager::SetValue("theme_color", "#000000");
++			DataManager::SetValue("front_color", "#000000");
++			DataManager::SetValue("accent_color", "#7F000000");
++			DataManager::SetValue("accent_color2", "#333333");
++			DataManager::SetValue("text_color", "#FFFFFF");
++			DataManager::SetValue("sub_header_color", "#8A8A8A");
++			DataManager::SetValue("text_main_button_color", "#FFFFFF");
++			DataManager::SetValue("text_button_color", "#000000");
++			DataManager::SetValue("highlight_color", "#00000080");
++			DataManager::SetValue("highlight_color_subbutton", "#11111180");
++			DataManager::SetValue("caps_highlight_color", "#1A1A1A80");
++			DataManager::SetValue("highlight", "#FFFFFF");
++			DataManager::SetValue("fileselector_linecolor", "#000000");
++			DataManager::SetValue("fileselector_linecolor2", "#555555");
++			DataManager::SetValue("fileselector_highlight_color", "#222222");
++		} else if (ui_theme == "white") {
++			DataManager::SetValue("background_color", "#F5F5F5");
++			DataManager::SetValue("background_color2", "#E8E8E8");
++			DataManager::SetValue("theme_color", "#FFFFFF");
++			DataManager::SetValue("front_color", "#FFFFFF");
++			DataManager::SetValue("accent_color", "#7FFFFFFF");
++			DataManager::SetValue("accent_color2", "#B0B0B0");
++			DataManager::SetValue("text_color", "#141414");
++			DataManager::SetValue("sub_header_color", "#525252");
++			DataManager::SetValue("text_main_button_color", "#141414");
++			DataManager::SetValue("text_button_color", "#141414");
++			DataManager::SetValue("highlight_color", "#E0E0E080");
++			DataManager::SetValue("highlight_color_subbutton", "#D6D6D680");
++			DataManager::SetValue("caps_highlight_color", "#CCCCCC80");
++			DataManager::SetValue("highlight", "#1976D2");
++			DataManager::SetValue("fileselector_linecolor", "#E0E0E0");
++			DataManager::SetValue("fileselector_linecolor2", "#141414");
++			DataManager::SetValue("fileselector_highlight_color", "#D0D0D0");
++		} else if (ui_theme == "yellow") {
++			DataManager::SetValue("background_color", "#1A1600");
++			DataManager::SetValue("background_color2", "#120F00");
++			DataManager::SetValue("theme_color", "#2B2400");
++			DataManager::SetValue("front_color", "#2B2400");
++			DataManager::SetValue("accent_color", "#7F2B2400");
++			DataManager::SetValue("accent_color2", "#7A6600");
++			DataManager::SetValue("text_color", "#FFFDE7");
++			DataManager::SetValue("sub_header_color", "#FFE082");
++			DataManager::SetValue("text_main_button_color", "#FFFDE7");
++			DataManager::SetValue("text_button_color", "#000000");
++			DataManager::SetValue("highlight_color", "#1A160080");
++			DataManager::SetValue("highlight_color_subbutton", "#26200080");
++			DataManager::SetValue("caps_highlight_color", "#332B0080");
++			DataManager::SetValue("highlight", "#FFD600");
++			DataManager::SetValue("fileselector_linecolor", "#120F00");
++			DataManager::SetValue("fileselector_linecolor2", "#FFD600");
++			DataManager::SetValue("fileselector_highlight_color", "#4D4000");
++		}
++	}
+ 	return 0;
+ }
+ 
+diff --git a/gui/slidervalue.cpp b/gui/slidervalue.cpp
+index 8deb9e0..fb261a8 100755
+--- a/gui/slidervalue.cpp
++++ b/gui/slidervalue.cpp
+@@ -169,8 +169,16 @@ GUISliderValue::GUISliderValue(xml_node<>* node) : GUIObject(node)
+ 	{
+ 		mLineH = LoadAttrIntScaleY(child, "lineh", mLineH);
+ 		mLinePadding = LoadAttrIntScaleX(child, "linepadding", mLinePadding);
+-		mSliderW = LoadAttrIntScaleX(child, "sliderw", mSliderW);
+-		mSliderH = LoadAttrIntScaleY(child, "sliderh", mSliderH);
++		if (mHandleImage && mHandleImage->GetResource())
++		{
++			mSliderW = mHandleImage->GetWidth();
++			mSliderH = mHandleImage->GetHeight();
++		}
++		else
++		{
++			mSliderW = LoadAttrIntScaleX(child, "sliderw", mSliderW);
++			mSliderH = LoadAttrIntScaleY(child, "sliderh", mSliderH);
++		}
+ 	}
+ 
+ 	if (mFont && mFont->GetResource())
+diff --git a/gui/theme/common/portrait.xml b/gui/theme/common/portrait.xml
+index 46749fe..e30dcde 100644
+--- a/gui/theme/common/portrait.xml
++++ b/gui/theme/common/portrait.xml
+@@ -1509,7 +1509,7 @@
+ 
+ 			<image>
+ 				<image resource="selected_tab"/>
+-				<placement x="%wipe_selected_tab_x%" y="%row3_input_y%"/>
++				<placement x="%wipe_selected_tab_x%" y="%row3_input_y%" placement="4"/>
+ 			</image>
+ 
+ 			<image>
+@@ -1625,7 +1625,7 @@
+ 
+ 			<image>
+ 				<image resource="selected_tab"/>
+-				<placement x="%advancedwipe_selected_tab_x%" y="%row3_input_y%"/>
++				<placement x="%advancedwipe_selected_tab_x%" y="%row3_input_y%" placement="4"/>
+ 			</image>
+ 
+ 			<partitionlist>
+@@ -1707,7 +1707,7 @@
+ 
+ 			<image>
+ 				<image resource="selected_tab"/>
+-				<placement x="%formatdata_selected_tab_x%" y="%row3_input_y%"/>
++				<placement x="%formatdata_selected_tab_x%" y="%row3_input_y%" placement="4"/>
+ 			</image>
+ 
+ 			<text>
+@@ -4125,7 +4125,7 @@
+ 
+ 			<image>
+ 				<image resource="selected_bar"/>
+-				<placement x="%settings_selected_bar_x%" y="%row3_y%"/>
++				<placement x="%settings_selected_bar_x%" y="%row3_y%" placement="4"/>
+ 			</image>
+ 
+ 			<listbox style="scrolllist">
+@@ -4226,7 +4226,7 @@
+ 
+ 			<image>
+ 				<image resource="selected_bar"/>
+-				<placement x="%settings_timezone_selected_bar_x%" y="%row3_y%"/>
++				<placement x="%settings_timezone_selected_bar_x%" y="%row3_y%" placement="4"/>
+ 			</image>
+ 
+ 			<listbox>
+@@ -4343,7 +4343,7 @@
+ 
+ 			<image>
+ 				<image resource="selected_bar"/>
+-				<placement x="%settings_screen_selected_bar_x%" y="%row3_y%"/>
++				<placement x="%settings_screen_selected_bar_x%" y="%row3_y%" placement="4"/>
+ 			</image>
+ 
+ 			<button>
+@@ -4422,7 +4422,7 @@
+ 
+ 			<image>
+ 				<image resource="selected_bar"/>
+-				<placement x="%settings_vibration_selected_bar_x%" y="%row3_y%"/>
++				<placement x="%settings_vibration_selected_bar_x%" y="%row3_y%" placement="4"/>
+ 			</image>
+ 
+ 			<text style="text_m">
+@@ -4480,7 +4480,7 @@
+ 
+ 			<image>
+ 				<image resource="selected_bar"/>
+-				<placement x="860" y="%row3_y%"/>
++				<placement x="940" y="%row3_y%" placement="4"/>
+ 			</image>
+ 
+ 			<text style="text_pb">
+diff --git a/gui/theme/portrait_hdpi/extras.xml b/gui/theme/portrait_hdpi/extras.xml
+index a2f4de8..a509694 100644
+--- a/gui/theme/portrait_hdpi/extras.xml
++++ b/gui/theme/portrait_hdpi/extras.xml
+@@ -510,32 +510,112 @@
+ 			</text>
+ 			<text style="text_install_subheader">
+ 				<placement x="%col1_x_header%" y="%row4_header_y%"/>
+-				<text>{@pbrpspecial_btn=PBRP Special}</text>
+-			</text>
+-			<image>
+-				<image resource="power_logo"/>
+-				<placement x="90" y="%row1a_y%"/>
+-			</image>
++				<text>Current Theme: %pb_ui_theme%</text>
++			</text>
++			<fill color="#222222">
++				<placement x="90" y="340" w="900" h="170"/>
++			</fill>
++			<fill color="#0090CA">
++				<placement x="90" y="340" w="28" h="170"/>
++			</fill>
+ 			<text>
+-				<font resource="font_roboto" color="%sub_header_color%"/>
+-				<placement x="%center_x%" y="%row11_y%" placement="5"/>
+-				<text>{@pb_coming_soon2=We are sorry but it's coming soon!}</text>
+-			</text>
++				<font resource="font_l" color="#FFFFFF"/>
++				<placement x="%center_x%" y="425" placement="5"/>
++				<text>Default</text>
++			</text>
++			<button>
++				<placement x="90" y="340" w="900" h="170"/>
++				<fill color="#00000000"/>
++				<highlight color="#55555580"/>
++				<actions>
++					<action function="set">pb_ui_theme=default</action>
++					<action function="reload"/>
++				</actions>
++			</button>
++
++			<fill color="#0A1628">
++				<placement x="90" y="550" w="900" h="170"/>
++			</fill>
++			<fill color="#2196F3">
++				<placement x="90" y="550" w="28" h="170"/>
++			</fill>
+ 			<text>
+-				<font resource="font_roboto" color="%sub_header_color%"/>
+-				<placement x="%center_x%" y="%row12a_y%" placement="5"/>
+-				<text>{@pb_theme_1=Feel free to send your custom made themes to}</text>
+-			</text>
++				<font resource="font_l" color="#FFFFFF"/>
++				<placement x="%center_x%" y="635" placement="5"/>
++				<text>Blue</text>
++			</text>
++			<button>
++				<placement x="90" y="550" w="900" h="170"/>
++				<fill color="#00000000"/>
++				<highlight color="#2196F380"/>
++				<actions>
++					<action function="set">pb_ui_theme=blue</action>
++					<action function="reload"/>
++				</actions>
++			</button>
++
++			<fill color="#000000">
++				<placement x="90" y="760" w="900" h="170"/>
++			</fill>
++			<fill color="#FFFFFF">
++				<placement x="90" y="760" w="28" h="170"/>
++			</fill>
+ 			<text>
+-				<font resource="font_roboto" color="%sub_header_color%"/>
+-				<placement x="%center_x%" y="%row14_y%" placement="5"/>
+-				<text>{@pb_theme_2=us on}</text>
+-			</text>
++				<font resource="font_l" color="#FFFFFF"/>
++				<placement x="%center_x%" y="845" placement="5"/>
++				<text>AMOLED Black</text>
++			</text>
++			<button>
++				<placement x="90" y="760" w="900" h="170"/>
++				<fill color="#00000000"/>
++				<highlight color="#33333380"/>
++				<actions>
++					<action function="set">pb_ui_theme=amoled</action>
++					<action function="reload"/>
++				</actions>
++			</button>
++
++			<fill color="#F5F5F5">
++				<placement x="90" y="970" w="900" h="170"/>
++			</fill>
++			<fill color="#1976D2">
++				<placement x="90" y="970" w="28" h="170"/>
++			</fill>
+ 			<text>
+-				<font resource="font_roboto" color="%sub_header_color%"/>
+-				<placement x="%center_x%" y="%row15a_y%" placement="5"/>
+-				<text>pitchblackrecovery.com</text>
+-			</text>
++				<font resource="font_l" color="#141414"/>
++				<placement x="%center_x%" y="1055" placement="5"/>
++				<text>White</text>
++			</text>
++			<button>
++				<placement x="90" y="970" w="900" h="170"/>
++				<fill color="#00000000"/>
++				<highlight color="#B0B0B080"/>
++				<actions>
++					<action function="set">pb_ui_theme=white</action>
++					<action function="reload"/>
++				</actions>
++			</button>
++
++			<fill color="#1A1600">
++				<placement x="90" y="1180" w="900" h="170"/>
++			</fill>
++			<fill color="#FFD600">
++				<placement x="90" y="1180" w="28" h="170"/>
++			</fill>
++			<text>
++				<font resource="font_l" color="#FFFDE7"/>
++				<placement x="%center_x%" y="1265" placement="5"/>
++				<text>Yellow</text>
++			</text>
++			<button>
++				<placement x="90" y="1180" w="900" h="170"/>
++				<fill color="#00000000"/>
++				<highlight color="#FFD60080"/>
++				<actions>
++					<action function="set">pb_ui_theme=yellow</action>
++					<action function="reload"/>
++				</actions>
++			</button>
+ 			<action>
+ 				<touch key="home"/>
+ 				<action function="page">main</action>
+diff --git a/gui/theme/portrait_hdpi/ui.xml b/gui/theme/portrait_hdpi/ui.xml
+index aae11fd..ecf6bd0 100755
+--- a/gui/theme/portrait_hdpi/ui.xml
++++ b/gui/theme/portrait_hdpi/ui.xml
+@@ -60,10 +60,10 @@
+ 		<image name="zip" filename="zip" retainaspect="1"/>
+ 		<image name="img" filename="img" retainaspect="1"/>
+ 		<image name="folderup" filename="folderup" retainaspect="1" />
+-		<image name="home" filename="home"/>
+-		<image name="back" filename="back"/>
++		<image name="home" filename="home" retainaspect="1"/>
++		<image name="back" filename="back" retainaspect="1"/>
+ 		<image name="console" filename="console" retainaspect="1"/>
+-		<image name="console_button" filename="console_button"/>
++		<image name="console_button" filename="console_button" retainaspect="1"/>
+ 		<image name="kb_hide" filename="kb_hide" retainaspect="1"/>
+ 		<image name="kb_show" filename="kb_show" retainaspect="1"/>
+ 		<image name="checkbox_false" filename="checkbox_false" retainaspect="1"/>
+@@ -75,7 +75,7 @@
+ 		<image name="sort_empty" filename="sort_empty" retainaspect="1"/>
+ 		<animation name="progress" filename="indeterminate" retainaspect="1"/>
+ 		<image name="progress_empty" filename="progress_empty" retainaspect="1"/>
+-		<image name="lock_screen_gfx" filename="lock_screen_gfx"/>
++		<image name="lock_screen_gfx" filename="lock_screen_gfx" retainaspect="1"/>
+ 		<image name="progress_full" filename="progress_fill" retainaspect="1"/>
+ 		<image name="slider_used" filename="slider_used" retainaspect="1"/>
+ 		<image name="slider_touch" filename="slider_touch" retainaspect="1"/>
+@@ -135,15 +135,15 @@
+ 		<image name="main_button_pbrp_custom" filename="main_button_pbrp_custom" retainaspect="1"/>
+ 		<image name="main_button_pbrp_tools" filename="main_button_pbrp_tools" retainaspect="1"/>
+ 		<image name="main_button_reloadtheme" filename="main_button_reloadtheme" retainaspect="1"/>
+-		<image name="sec_reboot_dialog" filename="sec_reboot_dialog" />
+-		<image name="sec_reboot_adv" filename="sec_reboot_adv" />
++		<image name="sec_reboot_dialog" filename="sec_reboot_dialog" retainaspect="1" />
++		<image name="sec_reboot_adv" filename="sec_reboot_adv" retainaspect="1" />
+ 		<image name="flash" filename="flash" retainaspect="1" />
+ 		<image name="brush" filename="brush" retainaspect="1" />
+ 		<image name="reboot_icon" filename="reboot_icon" retainaspect="1" />
+ 		<image name="screenshot_icon" filename="screenshot_icon" retainaspect="1" />
+ 		<image name="selected_tab" filename="selected_tab" retainaspect="1" />
+ 		<image name="alert-circle" filename="alert-circle" retainaspect="1"/>
+-		<image name="backup_options" filename="backup_options"/>
++		<image name="backup_options" filename="backup_options" retainaspect="1"/>
+ 		<image name="selected_bar" filename="selection_bar" retainaspect="1" />
+ 		<image name="usb_mounted" filename="usb_mounted" retainaspect="1" />
+ 		<image name="ellipse" filename="ellipse" retainaspect="1" />
+@@ -221,12 +221,12 @@
+ 
+ 		<variable name="action_complete_logo_x" value="45"/>
+ 
+-		<variable name="wipe_selected_tab_x" value="425"/>
++		<variable name="wipe_selected_tab_x" value="540"/>
+ 
+-		<variable name="advancedwipe_selected_tab_x" value="120"/>
++		<variable name="advancedwipe_selected_tab_x" value="230"/>
+ 		<variable name="advancedwipe_main_button_half_height_x" value="90"/>
+ 
+-		<variable name="formatdata_selected_tab_x" value="740"/>
++		<variable name="formatdata_selected_tab_x" value="850"/>
+ 
+ 		<variable name="partitionoptions_text_pb_x" value="100"/>
+ 		<variable name="partitionoptions_text_install_x" value="100"/>
+@@ -252,15 +252,15 @@
+ 		<variable name="reboot_text_sub_header_x_200" value="200"/>
+ 		<variable name="reboot_text_sub_header_x_300" value="300"/>
+ 
+-		<variable name="settings_selected_bar_x" value="50"/>
++		<variable name="settings_selected_bar_x" value="140"/>
+ 		<variable name="settings_scrolllist_x" value="90"/>
+ 		
+-		<variable name="settings_timezone_selected_bar_x" value="260"/>
++		<variable name="settings_timezone_selected_bar_x" value="350"/>
+ 		
+-		<variable name="settings_screen_selected_bar_x" value="450"/>
++		<variable name="settings_screen_selected_bar_x" value="540"/>
+ 		<variable name="settings_screen_button_x" value="90"/>
+ 		
+-		<variable name="settings_vibration_selected_bar_x" value="660"/>
++		<variable name="settings_vibration_selected_bar_x" value="750"/>
+ 		
+ 		<variable name="copylog_main_button_log_x" value="45"/>
+ 		
+@@ -486,6 +486,7 @@
+ 		<variable name="tw_theme_path" value="/sdcard/PBRP/theme" persist="1"/>
+ 		<variable name="tw_fonts_path" value="/sdcard/PBRP/fonts" persist="1"/>
+ 		<variable name="color_theme_change" value="0" persist="1"/>
++		<variable name="pb_ui_theme" value="default" persist="1"/>
+ 		<variable name="change_fonts" value="0" persist="1"/>
+ 		<variable name="aromafm" value="0" persist="1"/>
+ 		<variable name="tw_selectttf" value="0" persist="1"/>
+@@ -1522,31 +1523,46 @@
+ 				<image resource="main_button_black3"/>
+ 				<placement x="%indent%" y="%row1_y%"/>
+ 			</image>
+-			<button style="tab">
++			<image>
+ 				<placement x="140" y="330" placement="4"/>
+ 				<image resource="main_button_settings"/>
++			</image>
++			<action>
++				<touch x="123" y="230" w="548" h="160"/>
+ 				<action function="page">settings</action>
+-			</button>
+-			<button style="tab">
++			</action>
++			<image>
+ 				<placement x="350" y="330" placement="4"/>
+ 				<image resource="tab_timezone"/>
++			</image>
++			<action>
++				<touch x="671" y="230" w="548" h="160"/>
+ 				<action function="page">settings_timezone</action>
+-			</button>
+-			<button style="tab">
++			</action>
++			<image>
+ 				<placement x="%center_x%" y="330" placement="4"/>
+ 				<image resource="tab_display"/>
++			</image>
++			<action>
++				<touch x="1219" y="230" w="548" h="160"/>
+ 				<action function="page">settings_screen</action>
+-			</button>
+-			<button style="tab">
++			</action>
++			<image>
+ 				<placement x="750" y="330" placement="4"/>
+ 				<image resource="tab_vibration"/>
++			</image>
++			<action>
++				<touch x="1767" y="230" w="548" h="160"/>
+ 				<action function="page">settings_vibration</action>
+-			</button>
+-			<button style="tab">
++			</action>
++			<image>
+ 				<placement x="940" y="330" placement="4"/>
+ 				<image resource="tab_language"/>
++			</image>
++			<action>
++				<touch x="2315" y="230" w="548" h="160"/>
+ 				<action function="page">settings_language</action>
+-			</button>
++			</action>
+ 		</template>
+ 		<template name="console">
+ 			<console>
+diff --git a/minuitwrp/libminuitwrp_defaults.go b/minuitwrp/libminuitwrp_defaults.go
+index a09999d..9eb6fdf 100644
+--- a/minuitwrp/libminuitwrp_defaults.go
++++ b/minuitwrp/libminuitwrp_defaults.go
+@@ -78,6 +78,15 @@ func globalFlags(ctx android.BaseContext) []string {
+ 			cflags = append(cflags, "-DTW_ROTATION=0")
+ 		}
+ 	}
++	if getMakeVars(ctx, "RECOVERY_TOUCHSCREEN_SWAP_XY") == "true" {
++		cflags = append(cflags, "-DRECOVERY_TOUCHSCREEN_SWAP_XY")
++	}
++	if getMakeVars(ctx, "RECOVERY_TOUCHSCREEN_FLIP_X") == "true" {
++		cflags = append(cflags, "-DRECOVERY_TOUCHSCREEN_FLIP_X")
++	}
++	if getMakeVars(ctx, "RECOVERY_TOUCHSCREEN_FLIP_Y") == "true" {
++		cflags = append(cflags, "-DRECOVERY_TOUCHSCREEN_FLIP_Y")
++	}
+ 	return cflags
+ }
+ 
+diff --git a/twrp.cpp b/twrp.cpp
+index 080ae85..851fea1 100644
+--- a/twrp.cpp
++++ b/twrp.cpp
+@@ -263,9 +263,13 @@ static void process_recovery_mode(twrpAdbBuFifo* adb_bu_fifo, bool skip_decrypti
+ 	DataManager::SetValue("pb_device_name", std::string(encrypt_status));
+ 	DataManager::SetValue("pb_build", string(BUILD));
+ 
++	// Auto-mount /data before starting MTP so /data/media/0 is immediately exported
++	PartitionManager.Mount_By_Path("/data", false);
++
+ #ifdef TW_HAS_MTP
+ 	char mtp_crash_check[PROPERTY_VALUE_MAX];
+ 	property_get("mtp.crash_check", mtp_crash_check, "0");
++	DataManager::SetValue("tw_mtp_enabled", 1);
+ 	if (DataManager::GetIntValue("tw_mtp_enabled")
+ 			&& !strcmp(mtp_crash_check, "0") && !crash_counter
+ 			&& (!DataManager::GetIntValue(TW_IS_ENCRYPTED) || DataManager::GetIntValue(TW_IS_DECRYPTED))) {

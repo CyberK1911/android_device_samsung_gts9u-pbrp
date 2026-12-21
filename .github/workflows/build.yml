@@ -1,0 +1,125 @@
+name: Build PBRP for gts9u
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish a GitHub Release with built artifacts"
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches:
+      - android-12.1
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build PBRP (pb_gts9u-eng)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          df -h
+
+      - name: Configure swap space
+        run: |
+          sudo fallocate -l 16G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache curl flex g++-multilib gcc-multilib \
+            git git-lfs gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev \
+            lib32z1-dev libelf-dev liblz4-tool libncurses5 libncurses5-dev \
+            libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush \
+            rsync schedtool squashfs-tools xsltproc zip zlib1g-dev \
+            python3 python-is-python3 ca-certificates wget unzip tar xz-utils \
+            cpio kmod udev patch file locales
+          sudo curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o /usr/local/bin/repo
+          sudo chmod a+x /usr/local/bin/repo
+          git config --global user.name "CyberK1911"
+          git config --global user.email "CyberK1911@users.noreply.github.com"
+
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Sync PBRP android-12.1 minimal manifest
+        run: |
+          mkdir -p ~/pbrp && cd ~/pbrp
+          repo init --depth=1 -u https://github.com/PitchBlackRecoveryProject/manifest_pb -b android-12.1 --no-repo-verify
+          repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j4
+
+      - name: Install device tree and apply recovery patches
+        run: |
+          rm -rf ~/pbrp/device/samsung/gts9u
+          mkdir -p ~/pbrp/device/samsung
+          cp -r "${{ github.workspace }}/device_tree" ~/pbrp/device/samsung/gts9u
+          git -C ~/pbrp/bootable/recovery apply --check ~/pbrp/device/samsung/gts9u/patches/0001-pbrp-gts9u-fixes.patch
+          git -C ~/pbrp/bootable/recovery apply ~/pbrp/device/samsung/gts9u/patches/0001-pbrp-gts9u-fixes.patch
+
+      - name: Build PBRP
+        env:
+          ALLOW_MISSING_DEPENDENCIES: "true"
+        run: |
+          cd ~/pbrp
+          bash -c '
+            set -eo pipefail
+            source build/envsetup.sh
+            lunch pb_gts9u-eng
+            mka -j$(nproc) pbrp
+          '
+
+      - name: Resize and AVB-sign recovery.img for Odin
+        run: |
+          OUT=~/pbrp/out/target/product/gts9u
+          cp -f "$OUT/recovery.img" "$OUT/recovery_raw.img"
+          python3 ~/pbrp/external/avb/avbtool.py add_hash_footer \
+            --image "$OUT/recovery.img" \
+            --partition_size 109576192 \
+            --partition_name recovery \
+            --algorithm SHA256_RSA4096 \
+            --hash_algorithm sha256 \
+            --key ~/pbrp/external/avb/test/data/testkey_rsa4096.pem \
+            --rollback_index 0 \
+            --rollback_index_location 0
+          tar --format=ustar -C "$OUT" -cf "$OUT/recovery.tar" recovery.img
+          mkdir -p "${{ github.workspace }}/artifacts"
+          cp -f "$OUT/recovery.img" "$OUT/recovery.tar" "$OUT"/PBRP-*.zip "${{ github.workspace }}/artifacts/"
+          cd "${{ github.workspace }}/artifacts"
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -lh
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PBRP-gts9u-android-12.1
+          path: artifacts/*
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.create_release == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "pbrp-gts9u-${{ github.run_number }}"
+          name: "PBRP 4.0 for Samsung Galaxy Tab S9 Ultra 5G (gts9u)"
+          body: |
+            Automated PitchBlack Recovery Project (PBRP 4.0 / android-12.1) build for `SM-X916B` (`gts9u`).
+            - `recovery.tar`: Odin `AP` slot (`ustar`, AVB-signed & padded to `109,576,192` bytes)
+            - `recovery.img`: Direct `dd` / recovery image flash
+            - `PBRP-gts9u-*.zip`: Recovery-flashable zip
+          files: artifacts/*
