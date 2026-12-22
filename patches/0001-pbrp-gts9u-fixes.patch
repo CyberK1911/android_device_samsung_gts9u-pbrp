@@ -520,12 +520,17 @@ diff --git a/twrp.cpp b/twrp.cpp
 index 080ae85..851fea1 100644
 --- a/twrp.cpp
 +++ b/twrp.cpp
-@@ -263,9 +263,13 @@ static void process_recovery_mode(twrpAdbBuFifo* adb_bu_fifo, bool skip_decrypti
+@@ -263,9 +263,18 @@ static void process_recovery_mode(twrpAdbBuFifo* adb_bu_fifo, bool skip_decrypti
  	DataManager::SetValue("pb_device_name", std::string(encrypt_status));
  	DataManager::SetValue("pb_build", string(BUILD));
  
-+	// Auto-mount /data before starting MTP so /data/media/0 is immediately exported
++	// Auto-mount /data before starting MTP and reload persisted settings
 +	PartitionManager.Mount_By_Path("/data", false);
++	DataManager::ReadSettingsFile();
++	std::string saved_brightness;
++	DataManager::GetValue("tw_brightness", saved_brightness);
++	if (!saved_brightness.empty())
++		TWFunc::Set_Brightness(saved_brightness);
 +
  #ifdef TW_HAS_MTP
  	char mtp_crash_check[PROPERTY_VALUE_MAX];
