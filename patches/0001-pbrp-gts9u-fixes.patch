@@ -135,10 +135,27 @@ index 8deb9e0..fb261a8 100755
  
  	if (mFont && mFont->GetResource())
 diff --git a/gui/theme/common/portrait.xml b/gui/theme/common/portrait.xml
-index 46749fe..e30dcde 100644
+index 46749fe..50a8fb6 100644
 --- a/gui/theme/common/portrait.xml
 +++ b/gui/theme/common/portrait.xml
-@@ -1509,7 +1509,7 @@
+@@ -385,6 +385,16 @@
+ 			</text>
+ 
+ 			<!-- Buttons -->
++			<button style="main_button_back">
++				<placement x="720" y="%row3abc_header_y%"/>
++				<text>Menu</text>
++				<actions>
++					<action function="queueclear"/>
++					<action function="set">tw_selectimage=0</action>
++					<action function="page">menu</action>
++				</actions>
++			</button>
++
+ 			<button>
+ 				<highlight color="%highlight_color%"/>
+ 				<font resource="font_pb" color="%text_button_color%"/>
+@@ -1509,7 +1519,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -147,7 +164,7 @@ index 46749fe..e30dcde 100644
  			</image>
  
  			<image>
-@@ -1625,7 +1625,7 @@
+@@ -1625,7 +1635,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -156,7 +173,7 @@ index 46749fe..e30dcde 100644
  			</image>
  
  			<partitionlist>
-@@ -1707,7 +1707,7 @@
+@@ -1707,7 +1717,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -165,7 +182,17 @@ index 46749fe..e30dcde 100644
  			</image>
  
  			<text>
-@@ -4125,7 +4125,7 @@
+@@ -3595,8 +3605,7 @@
+ 			<listbox style="advanced_listbox">
+ 				<placement x="%indent%" y="%row2a_y%" w="%content_width%" h="%listbox_advanced_height%"/>
+ 
+-				<listitem name="{@rb_system_btn=System}">
+-					<condition var1="tw_reboot_system" var2="1"/>
++				<listitem name="Reboot to System">
+ 					<actions>
+ 						<action function="set">tw_back=fastbootreboot</action>
+ 						<action function="set">tw_action=reboot</action>
+@@ -4125,7 +4134,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -174,7 +201,7 @@ index 46749fe..e30dcde 100644
  			</image>
  
  			<listbox style="scrolllist">
-@@ -4226,7 +4226,7 @@
+@@ -4226,7 +4235,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -183,7 +210,7 @@ index 46749fe..e30dcde 100644
  			</image>
  
  			<listbox>
-@@ -4343,7 +4343,7 @@
+@@ -4343,7 +4352,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -192,7 +219,7 @@ index 46749fe..e30dcde 100644
  			</image>
  
  			<button>
-@@ -4422,7 +4422,7 @@
+@@ -4422,7 +4431,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -201,7 +228,7 @@ index 46749fe..e30dcde 100644
  			</image>
  
  			<text style="text_m">
-@@ -4480,7 +4480,7 @@
+@@ -4480,7 +4489,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -210,11 +237,224 @@ index 46749fe..e30dcde 100644
  			</image>
  
  			<text style="text_pb">
+@@ -6568,6 +6577,158 @@
+ 			</action>
+ 		</page>
+ 
++		<page name="menu">
++			<template name="page"/>
++
++			<text style="text_l">
++				<placement x="%col1_x_header%" y="%row3_header_y%"/>
++				<text>Disable Encryption Menu</text>
++			</text>
++
++			<button style="main_button_half_height">
++				<placement x="%indent%" y="%row2a_y%"/>
++				<text>Disable Stock</text>
++				<actions>
++					<action function="set">tw_back=menu</action>
++					<action function="set">addon=1</action>
++					<action function="set">tw_filename=/omr/tools/repack.zip</action>
++					<action function="set">tw_action=queuezip</action>
++					<action function="set">tw_has_action2=1</action>
++					<action function="set">tw_action2=flash</action>
++					<action function="set">tw_action2_param=flash_zip</action>
++					<action function="set">tw_text1=Disable restoring stock recovery</action>
++					<action function="set">tw_text2=Probably not needed. This is only needed</action>
++					<action function="set">tw_text3=if using Magisk Init DFE or if keeping encryption</action>
++					<action function="set">tw_text4=so PBRP doesnt get replaced with stock</action>
++					<action function="set">tw_slider_text={@swipe_to_confirm=Swipe to Confirm}</action>
++					<action function="page">confirm_action</action>
++				</actions>
++			</button>
++
++			<button style="main_button_half_height">
++				<placement x="%center_x%" y="%row2a_y%"/>
++				<text>DFE RO (Magisk)</text>
++				<actions>
++					<action function="set">tw_back=menu</action>
++					<action function="set">addon=1</action>
++					<action function="set">tw_filename=/omr/tools/dfeneo.zip</action>
++					<action function="set">tw_action=queuezip</action>
++					<action function="set">tw_has_action2=1</action>
++					<action function="set">tw_action2=flash</action>
++					<action function="set">tw_action2_param=flash_zip</action>
++					<action function="set">tw_text1=DFE Magisk Init</action>
++					<action function="set">tw_text2=Disable encryption using magisk</action>
++					<action function="set">tw_text3=This requires root that</action>
++					<action function="set">tw_text4=supports magisk init</action>
++					<action function="set">tw_slider_text={@swipe_to_confirm=Swipe to Confirm}</action>
++					<action function="page">confirm_action</action>
++				</actions>
++			</button>
++
++			<button style="main_button_half_height">
++				<placement x="%indent%" y="%row8_y%"/>
++				<text>DFE</text>
++				<actions>
++					<action function="set">tw_back=menu</action>
++					<action function="set">addon=1</action>
++					<action function="set">tw_filename=/omr/tools/dfe.zip</action>
++					<action function="set">tw_action=queuezip</action>
++					<action function="set">tw_has_action2=1</action>
++					<action function="set">tw_action2=flash</action>
++					<action function="set">tw_action2_param=flash_zip</action>
++					<action function="set">tw_text1=DFE Fstab Vendor</action>
++					<action function="set">tw_text2=Disable File Based Encryption</action>
++					<action function="set">tw_text3=This will edit vendor image Fstab</action>
++					<action function="set">tw_text4=then repack back into super image.</action>
++					<action function="set">tw_slider_text={@swipe_to_confirm=Swipe to Confirm}</action>
++					<action function="page">confirm_action</action>
++				</actions>
++			</button>
++
++			<button style="main_button_half_height">
++				<placement x="%center_x%" y="%row8_y%"/>
++				<text>Make RW(Ext4)</text>
++				<actions>
++					<action function="set">tw_back=menu</action>
++					<action function="set">addon=1</action>
++					<action function="set">tw_filename=/omr/tools/ro2rw.zip</action>
++					<action function="set">tw_action=queuezip</action>
++					<action function="set">tw_has_action2=1</action>
++					<action function="set">tw_action2=flash</action>
++					<action function="set">tw_action2_param=flash_zip</action>
++					<action function="set">tw_text1=Convert Super to RW EXT4</action>
++					<action function="set">tw_text2=This converts partitions to RW EXT4</action>
++					<action function="set">tw_text3=To disable encryption from fstab</action>
++					<action function="set">tw_text4=Run DFE from menu after done.</action>
++					<action function="set">tw_slider_text={@swipe_to_confirm=Swipe to Confirm}</action>
++					<action function="page">confirm_action</action>
++				</actions>
++			</button>
++
++			<button style="main_button_half_height">
++				<placement x="%indent%" y="%row13a_y%"/>
++				<text>Mount Super RW</text>
++				<actions>
++					<action function="set">tw_back=menu</action>
++					<action function="set">addon=1</action>
++					<action function="set">tw_filename=/omr/tools/readwrite.zip</action>
++					<action function="set">tw_action=queuezip</action>
++					<action function="set">tw_has_action2=1</action>
++					<action function="set">tw_action2=flash</action>
++					<action function="set">tw_action2_param=flash_zip</action>
++					<action function="set">tw_text1=Do you want to tmp mount super image</action>
++					<action function="set">tw_text2=partitions Read/Write?</action>
++					<action function="set">tw_text3=This only works on Ext4 or F2FS RW Roms.</action>
++					<action function="set">tw_slider_text={@swipe_to_confirm=Swipe to Confirm}</action>
++					<action function="page">confirm_action</action>
++				</actions>
++			</button>
++
++			<button style="main_button_half_height">
++				<placement x="%center_x%" y="%row13a_y%"/>
++				<text>Install Magisk</text>
++				<actions>
++					<action function="set">tw_back=menu</action>
++					<action function="set">addon=1</action>
++					<action function="set">tw_filename=/omr/tools/magisk.zip</action>
++					<action function="set">tw_action=queuezip</action>
++					<action function="set">tw_has_action2=1</action>
++					<action function="set">tw_action2=flash</action>
++					<action function="set">tw_action2_param=flash_zip</action>
++					<action function="set">tw_text1=Do you want to install Magisk?</action>
++					<action function="set">tw_slider_text={@swipe_to_confirm=Swipe to Confirm}</action>
++					<action function="page">confirm_action</action>
++				</actions>
++			</button>
++
++			<button style="main_button_half_height">
++				<placement x="%indent%" y="%row19_y%"/>
++				<text>UnInstall Magisk</text>
++				<actions>
++					<action function="set">tw_back=menu</action>
++					<action function="set">addon=1</action>
++					<action function="set">tw_filename=/omr/tools/uninstall.zip</action>
++					<action function="set">tw_action=queuezip</action>
++					<action function="set">tw_has_action2=1</action>
++					<action function="set">tw_action2=flash</action>
++					<action function="set">tw_action2_param=flash_zip</action>
++					<action function="set">tw_text1=Do you want to uninstall Magisk?</action>
++					<action function="set">tw_slider_text={@swipe_to_confirm=Swipe to Confirm}</action>
++					<action function="page">confirm_action</action>
++				</actions>
++			</button>
++
++			<action>
++				<touch key="home"/>
++				<action function="page">main</action>
++			</action>
++
++			<action>
++				<touch key="back"/>
++				<action function="page">main</action>
++			</action>
++		</page>
++
+ 		<page name="fastboot">
+ 			<template name="page"/>
+ 
+@@ -6582,7 +6743,7 @@
+ 
+ 			<button style="main_button_half_height">
+ 				<condition var1="tw_enable_fastboot" op="=" var2="1" />
+-				<placement x="%indent%" y="%row21a_y%"/>
++				<placement x="45" y="%row21a_y%" w="310" h="128"/>
+ 				<text>{@enable_adb=Enable ADB}</text>
+ 				<actions>
+ 					<action function="enableadb"/>
+@@ -6593,7 +6754,7 @@
+ 
+ 			<button style="main_button_half_height">
+ 				<condition var1="tw_enable_adb" op="=" var2="1" />
+-				<placement x="%indent%" y="%row21a_y%"/>
++				<placement x="45" y="%row21a_y%" w="310" h="128"/>
+ 				<text>{@enable_fastboot=Enable Fastboot}</text>
+ 				<actions>
+ 					<action function="enablefastboot"/>
+@@ -6603,7 +6764,23 @@
+ 			</button>
+ 
+ 			<button style="main_button_half_height">
+-				<placement x="%center_x%" y="%row21a_y%"/>
++				<placement x="385" y="%row21a_y%" w="310" h="128"/>
++				<text>Reboot to System</text>
++				<actions>
++					<action function="set">tw_back=fastboot</action>
++					<action function="set">tw_action=reboot</action>
++					<action function="set">tw_action_param=system</action>
++					<action function="set">tw_reboot_param=system</action>
++					<action function="set">tw_has_action2=0</action>
++					<action function="set">tw_action_text1={@rebooting=Rebooting...}</action>
++					<action function="set">tw_complete_text1={@rebooting=Rebooting...}</action>
++					<action function="set">tw_slider_text={@swipe_reboot=Swipe to Reboot}</action>
++					<action function="page">confirm_action</action>
++				</actions>
++			</button>
++
++			<button style="main_button_half_height">
++				<placement x="725" y="%row21a_y%" w="310" h="128"/>
+ 				<text>{@reboot_btn=Reboot}</text>
+ 				<action function="page">fastbootreboot</action>
+ 			</button>
 diff --git a/gui/theme/portrait_hdpi/extras.xml b/gui/theme/portrait_hdpi/extras.xml
-index a2f4de8..a509694 100644
+index a2f4de8..78eaf63 100644
 --- a/gui/theme/portrait_hdpi/extras.xml
 +++ b/gui/theme/portrait_hdpi/extras.xml
-@@ -510,32 +510,112 @@
+@@ -436,9 +436,8 @@
+ 			</text>
+ 			<text>
+ 				<font resource="font_sub_header" color="%sub_header_color%"/>
+-				<condition var1="pb_info" var2="OFFICIAL"/>
+ 				<placement x="180" y="%row13a_y%"/>
+-				<text>{@device_maintainer1=Device Maintainer}</text>
++				<text>Maintainer                 :    @CyberK1911</text>
+ 			</text>
+ 			<text>
+ 				<font resource="font_pb_tools" color="%sub_header_color%"/>
+@@ -510,32 +509,112 @@
  			</text>
  			<text style="text_install_subheader">
  				<placement x="%col1_x_header%" y="%row4_header_y%"/>
@@ -517,7 +757,7 @@ index a09999d..9eb6fdf 100644
  }
  
 diff --git a/twrp.cpp b/twrp.cpp
-index 080ae85..851fea1 100644
+index 080ae85..f72fb33 100644
 --- a/twrp.cpp
 +++ b/twrp.cpp
 @@ -263,9 +263,18 @@ static void process_recovery_mode(twrpAdbBuFifo* adb_bu_fifo, bool skip_decrypti

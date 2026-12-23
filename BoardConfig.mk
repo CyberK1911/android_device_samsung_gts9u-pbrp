@@ -98,6 +98,7 @@ BOARD_ROOT_EXTRA_FOLDERS := \
 	linkerconfig \
 	odm_dlkm \
 	oem \
+	omr \
 	optics \
 	postinstall \
 	prism \

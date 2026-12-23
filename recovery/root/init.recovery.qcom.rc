@@ -26,6 +26,8 @@
 #
 
 on init
+    mkdir /omr
+    mount ext4 /dev/block/sda29 /omr ro barrier=1
     write /sys/class/backlight/panel0-backlight/brightness 200
     setprop sys.usb.configfs 1
 
