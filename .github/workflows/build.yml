@@ -30,11 +30,18 @@ jobs:
 
       - name: Configure swap space
         run: |
-          sudo fallocate -l 16G /swapfile
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          SWAP_PATH="/mnt/swapfile"
+          [ ! -d /mnt ] && SWAP_PATH="/swapfile"
+          sudo swapoff -a || true
+          sudo rm -f /swapfile /mnt/swapfile || true
+          if ! sudo fallocate -l 8G "$SWAP_PATH"; then
+            sudo dd if=/dev/zero of="$SWAP_PATH" bs=1M count=8192 status=progress
+          fi
+          sudo chmod 600 "$SWAP_PATH"
+          sudo mkswap "$SWAP_PATH"
+          sudo swapon "$SWAP_PATH"
           free -h
+          df -h
 
       - name: Install build dependencies
         run: |
