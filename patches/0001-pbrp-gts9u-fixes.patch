@@ -756,6 +756,19 @@ index a09999d..9eb6fdf 100644
  	return cflags
  }
  
+diff --git a/orscmd/Android.mk b/orscmd/Android.mk
+index 0000000..0000000 100644
+--- a/orscmd/Android.mk
++++ b/orscmd/Android.mk
+@@ -13,7 +13,7 @@ LOCAL_SRC_FILES:= \
+ 	orscmd.cpp
+ LOCAL_CFLAGS += -c -W
+ LOCAL_MODULE := orscmd
+-LOCAL_MODULE_STEM := twrp
++LOCAL_MODULE_STEM := pbrp
+ LOCAL_MODULE_TAGS:= optional
+ LOCAL_MODULE_CLASS := RECOVERY_EXECUTABLES
+ LOCAL_PACK_MODULE_RELOCATIONS := false
 diff --git a/twrp.cpp b/twrp.cpp
 index 080ae85..f72fb33 100644
 --- a/twrp.cpp
