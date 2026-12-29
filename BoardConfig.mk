@@ -105,7 +105,8 @@ BOARD_ROOT_EXTRA_FOLDERS := \
 	second_stage_resources \
 	spu \
 	system_ext \
-	vendor_dlkm
+	vendor_dlkm \
+	vendor_mnt
 BOARD_SUPPRESS_SECURE_ERASE := true
 
 # Workaround for error copying vendor files to recovery ramdisk
@@ -130,10 +131,10 @@ BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flag 2
 PLATFORM_SECURITY_PATCH := 2029-12-31
 VENDOR_SECURITY_PATCH := 2029-12-31
 PLATFORM_VERSION := 12.1.0
-TW_INCLUDE_CRYPTO := false
-TW_INCLUDE_CRYPTO_FBE := false
+TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_CRYPTO_FBE := true
+TW_INCLUDE_FBE_METADATA_DECRYPT := true
 BOARD_USES_QCOM_FBE_DECRYPTION := false
-TW_INCLUDE_FBE_METADATA_DECRYPT := false
 BOARD_USES_METADATA_PARTITION := true
 
 # PRODUCT_COPY_FILES directives.

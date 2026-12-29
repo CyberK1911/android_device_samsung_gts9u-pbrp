@@ -1,8 +1,16 @@
 diff --git a/gui/action.cpp b/gui/action.cpp
-index daf579d..fb2af58 100755
+index daf579d..fdd7ba3 100755
 --- a/gui/action.cpp
 +++ b/gui/action.cpp
-@@ -2441,7 +2441,7 @@ int GUIAction::flashlight(std::string arg __unused)
+@@ -574,7 +574,6 @@ void GUIAction::operation_end(const int operation_status)
+ 
+ int GUIAction::reboot(std::string arg)
+ {
+-	sync();
+ 	DataManager::SetValue("tw_gui_done", 1);
+ 	DataManager::SetValue("tw_reboot_arg", arg);
+ 
+@@ -2441,7 +2440,7 @@ int GUIAction::flashlight(std::string arg __unused)
  		while ((de = readdir(d)) != NULL)
  		{
  			file = de->d_name;
@@ -135,15 +143,15 @@ index 8deb9e0..fb261a8 100755
  
  	if (mFont && mFont->GetResource())
 diff --git a/gui/theme/common/portrait.xml b/gui/theme/common/portrait.xml
-index 46749fe..50a8fb6 100644
+index 46749fe..0dafb42 100644
 --- a/gui/theme/common/portrait.xml
 +++ b/gui/theme/common/portrait.xml
-@@ -385,6 +385,16 @@
+@@ -385,6 +385,27 @@
  			</text>
  
  			<!-- Buttons -->
 +			<button style="main_button_back">
-+				<placement x="720" y="%row3abc_header_y%"/>
++				<placement x="540" y="%row3abc_header_y%"/>
 +				<text>Menu</text>
 +				<actions>
 +					<action function="queueclear"/>
@@ -152,10 +160,21 @@ index 46749fe..50a8fb6 100644
 +				</actions>
 +			</button>
 +
++			<button style="main_button_back">
++				<condition var1="tw_is_encrypted" var2="1"/>
++				<condition var1="tw_is_decrypted" var2="0"/>
++				<placement x="720" y="%row3abc_header_y%"/>
++				<text>Decrypt data</text>
++				<actions>
++					<action function="set">tw_crypto_user_id=0</action>
++					<action function="page">decrypt</action>
++				</actions>
++			</button>
++
  			<button>
  				<highlight color="%highlight_color%"/>
  				<font resource="font_pb" color="%text_button_color%"/>
-@@ -1509,7 +1519,7 @@
+@@ -1509,7 +1530,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -164,7 +183,7 @@ index 46749fe..50a8fb6 100644
  			</image>
  
  			<image>
-@@ -1625,7 +1635,7 @@
+@@ -1625,7 +1646,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -173,7 +192,7 @@ index 46749fe..50a8fb6 100644
  			</image>
  
  			<partitionlist>
-@@ -1707,7 +1717,7 @@
+@@ -1707,7 +1728,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -182,7 +201,7 @@ index 46749fe..50a8fb6 100644
  			</image>
  
  			<text>
-@@ -3595,8 +3605,7 @@
+@@ -3595,8 +3616,7 @@
  			<listbox style="advanced_listbox">
  				<placement x="%indent%" y="%row2a_y%" w="%content_width%" h="%listbox_advanced_height%"/>
  
@@ -192,7 +211,7 @@ index 46749fe..50a8fb6 100644
  					<actions>
  						<action function="set">tw_back=fastbootreboot</action>
  						<action function="set">tw_action=reboot</action>
-@@ -4125,7 +4134,7 @@
+@@ -4125,7 +4145,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -201,7 +220,7 @@ index 46749fe..50a8fb6 100644
  			</image>
  
  			<listbox style="scrolllist">
-@@ -4226,7 +4235,7 @@
+@@ -4226,7 +4246,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -210,7 +229,7 @@ index 46749fe..50a8fb6 100644
  			</image>
  
  			<listbox>
-@@ -4343,7 +4352,7 @@
+@@ -4343,7 +4363,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -219,7 +238,7 @@ index 46749fe..50a8fb6 100644
  			</image>
  
  			<button>
-@@ -4422,7 +4431,7 @@
+@@ -4422,7 +4442,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -228,7 +247,7 @@ index 46749fe..50a8fb6 100644
  			</image>
  
  			<text style="text_m">
-@@ -4480,7 +4489,7 @@
+@@ -4480,7 +4500,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -237,7 +256,93 @@ index 46749fe..50a8fb6 100644
  			</image>
  
  			<text style="text_pb">
-@@ -6568,6 +6577,158 @@
+@@ -6173,7 +6193,7 @@
+ 			</text>
+ 
+ 			<input>
+-				<placement x="%indent%" y="%row3_input_y%" w="%content_width%" h="%input_height%"/>
++				<placement x="240" y="%row3_input_y%" w="600" h="%input_height%"/>
+ 				<text>%tw_crypto_display%</text>
+ 				<data name="tw_crypto_password" mask="*" maskvariable="tw_crypto_display"/>
+ 				<restrict minlen="1" maxlen="254"/>
+@@ -6181,28 +6201,28 @@
+ 			</input>
+ 
+ 			<fill color="%accent_color2%">
+-				<placement x="%indent%" y="row4a_y" w="%content_width%" h="input_line_width" placement="1"/>
++				<placement x="240" y="row4a_y" w="600" h="input_line_width" placement="1"/>
+ 			</fill>
+ 
+ 			<fill color="%text_fail_color%">
+ 				<condition var1="tw_password_fail" var2="1"/>
+-				<placement x="%indent%" y="row4a_y" w="%content_width%" h="input_line_width" placement="1"/>
++				<placement x="240" y="row4a_y" w="600" h="input_line_width" placement="1"/>
+ 			</fill>
+ 
+ 			<text style="text_m_fail">
+ 				<condition var1="tw_password_fail" var2="1"/>
+-				<placement x="%indent%" y="%row5_y%"/>
++				<placement x="%center_x%" y="%row5_y%" placement="5"/>
+ 				<text>{@decrypt_data_failed=Password failed, please try again!}</text>
+ 			</text>
+ 
+ 			<button style="main_button_half_height_new">
+-				<placement x="%indent%" y="%row10_y%"/>
++				<placement x="%indent%" y="760"/>
+ 				<text>{@cancel_btn=Cancel}</text>
+ 				<action function="page">canceldecrypt</action>
+ 			</button>
+ 
+ 			<button style="main_button_half_height_new">
+-				<placement x="%center_x%" y="%row10_y%"/>
++				<placement x="%center_x%" y="760"/>
+ 				<text>{@sel_lang_btn=Select Language}</text>
+ 				<action function="overlay">select_language</action>
+ 			</button>
+@@ -6311,7 +6331,7 @@
+ 			</text>
+ 
+ 			<input>
+-				<placement x="%indent%" y="%row3_input_y%" w="%content_width%" h="%input_height%"/>
++				<placement x="340" y="%row3_input_y%" w="400" h="%input_height%"/>
+ 				<text>%tw_crypto_display%</text>
+ 				<data name="tw_crypto_password" mask="*" maskvariable="tw_crypto_display"/>
+ 				<restrict minlen="1" maxlen="254"/>
+@@ -6319,28 +6339,28 @@
+ 			</input>
+ 
+ 			<fill color="%accent_color%">
+-				<placement x="%indent%" y="row4a_y" w="%content_width%" h="input_line_width" placement="1"/>
++				<placement x="340" y="row4a_y" w="400" h="input_line_width" placement="1"/>
+ 			</fill>
+ 
+ 			<fill color="%text_fail_color%">
+ 				<condition var1="tw_password_fail" var2="1"/>
+-				<placement x="%indent%" y="row4a_y" w="%content_width%" h="input_line_width" placement="1"/>
++				<placement x="340" y="row4a_y" w="400" h="input_line_width" placement="1"/>
+ 			</fill>
+ 
+ 			<text style="text_m_fail">
+ 				<condition var1="tw_password_fail" var2="1"/>
+-				<placement x="%indent%" y="%row5_y%"/>
++				<placement x="%center_x%" y="%row5_y%" placement="5"/>
+ 				<text>{@decrypt_data_failed=PIN failed, please try again!}</text>
+ 			</text>
+ 
+ 			<button style="main_button_half_height">
+-				<placement x="%indent%" y="%row10_y%"/>
++				<placement x="%indent%" y="760"/>
+ 				<text>{@cancel_btn=Cancel}</text>
+ 				<action function="page">canceldecrypt</action>
+ 			</button>
+ 
+ 			<button style="main_button_half_height">
+-				<placement x="%center_x%" y="%row10_y%"/>
++				<placement x="%center_x%" y="760"/>
+ 				<text>{@sel_lang_btn=Select Language}</text>
+ 				<action function="overlay">select_language</action>
+ 			</button>
+@@ -6568,6 +6588,158 @@
  			</action>
  		</page>
  
@@ -396,7 +501,7 @@ index 46749fe..50a8fb6 100644
  		<page name="fastboot">
  			<template name="page"/>
  
-@@ -6582,7 +6743,7 @@
+@@ -6582,7 +6754,7 @@
  
  			<button style="main_button_half_height">
  				<condition var1="tw_enable_fastboot" op="=" var2="1" />
@@ -405,7 +510,7 @@ index 46749fe..50a8fb6 100644
  				<text>{@enable_adb=Enable ADB}</text>
  				<actions>
  					<action function="enableadb"/>
-@@ -6593,7 +6754,7 @@
+@@ -6593,7 +6765,7 @@
  
  			<button style="main_button_half_height">
  				<condition var1="tw_enable_adb" op="=" var2="1" />
@@ -414,7 +519,7 @@ index 46749fe..50a8fb6 100644
  				<text>{@enable_fastboot=Enable Fastboot}</text>
  				<actions>
  					<action function="enablefastboot"/>
-@@ -6603,7 +6764,23 @@
+@@ -6603,7 +6775,23 @@
  			</button>
  
  			<button style="main_button_half_height">
@@ -590,7 +695,7 @@ index a2f4de8..78eaf63 100644
  				<touch key="home"/>
  				<action function="page">main</action>
 diff --git a/gui/theme/portrait_hdpi/ui.xml b/gui/theme/portrait_hdpi/ui.xml
-index aae11fd..ecf6bd0 100755
+index aae11fd..f66b542 100755
 --- a/gui/theme/portrait_hdpi/ui.xml
 +++ b/gui/theme/portrait_hdpi/ui.xml
 @@ -60,10 +60,10 @@
@@ -736,6 +841,177 @@ index aae11fd..ecf6bd0 100755
  		</template>
  		<template name="console">
  			<console>
+@@ -1597,8 +1613,8 @@
+ 		<template name="keyboardtemplate">
+ 			<keyboard>
+ 				<condition var1="tw_hide_kb" var2="0"/>
+-				<placement x="0" y="%keyboard_y%" w="1080" h="644"/>
+-				<keymargin x="8" y="8"/>
++				<placement x="120" y="1020" w="840" h="680"/>
++				<keymargin x="6" y="8"/>
+ 				<background color="#7F000000"/>
+ 				<key-alphanumeric color="#7F000000" font="keylabel" textcolor="%text_main_button_color%"/>
+ 				<key-other color="#7F000000" font="keylabel-small" textcolor="#5b5b5bff"/>
+@@ -1609,38 +1625,38 @@
+ 				<highlight color="%highlight_color%"/>
+ 				<capshighlight color="%highlight_color%"/>
+ 				<layout1>
+-					<keysize height="161" width="108"/>
++					<keysize height="170" width="84"/>
+ 					<row1 key01="q" long01="1" key02="w" long02="2" key03="e" long03="3" key04="r" long04="4" key05="t" long05="5" key06="y" long06="6" key07="u" long07="7" key08="i" long08="8" key09="o" long09="9" key10="p" long10="0"/>
+-					<row2 key01="54:" key02="a" long02="@" key03="s" long03="#" key04="d" long04="$" key05="f" long05="%" key06="g" long06="&amp;" key07="h" long07="*" key08="j" long08="-" key09="k" long09="+" key10="l" long10="_" key11="54:"/>
+-					<row3 key01="162:layout2" key02="z" long02="!" key03="x" long03="&quot;" key04="c" long04="'" key05="v" long05=":" key06="b" long06=";" key07="n" long07="/" key08="m" long08="?" key09="162:c:8"/>
+-					<row4 key01="162:layout3" key02="/" key03="540: " key04="." key05="162:action"/>
++					<row2 key01="42:" key02="a" long02="@" key03="s" long03="#" key04="d" long04="$" key05="f" long05="%" key06="g" long06="&amp;" key07="h" long07="*" key08="j" long08="-" key09="k" long09="+" key10="l" long10="_" key11="42:"/>
++					<row3 key01="126:layout2" key02="z" long02="!" key03="x" long03="&quot;" key04="c" long04="'" key05="v" long05=":" key06="b" long06=";" key07="n" long07="/" key08="m" long08="?" key09="126:c:8"/>
++					<row4 key01="126:layout3" key02="/" key03="420: " key04="." key05="126:action"/>
+ 					<keylabel key="0:layout2" text="Shift" resource="shift"/>
+ 					<keylabel key="0:layout3" text="?123"/>
+ 				</layout1>
+ 				<layout2>
+-					<keysize height="161" width="108" capslock="0" revert_layout="1"/>
++					<keysize height="170" width="84" capslock="0" revert_layout="1"/>
+ 					<row1 key01="Q" long01="1" key02="W" long02="2" key03="E" long03="3" key04="R" long04="4" key05="T" long05="5" key06="Y" long06="6" key07="U" long07="7" key08="I" long08="8" key09="O" long09="9" key10="P" long10="0"/>
+-					<row2 key01="54:" key02="A" long02="@" key03="S" long03="#" key04="D" long04="$" key05="F" long05="%" key06="G" long06="&amp;" key07="H" long07="*" key08="J" long08="-" key09="K" long09="+" key10="L" long10="_" key11="54:"/>
+-					<row3 key01="162:layout1" key02="Z" long02="!" key03="X" long03="&quot;" key04="C" long04="'" key05="V" long05=":" key06="B" long06=";" key07="N" long07="/" key08="M" long08="?" key09="162:c:8"/>
+-					<row4 key01="162:layout3" key02="/" key03="540: " key04="." key05="162:action"/>
++					<row2 key01="42:" key02="A" long02="@" key03="S" long03="#" key04="D" long04="$" key05="F" long05="%" key06="G" long06="&amp;" key07="H" long07="*" key08="J" long08="-" key09="K" long09="+" key10="L" long10="_" key11="42:"/>
++					<row3 key01="126:layout1" key02="Z" long02="!" key03="X" long03="&quot;" key04="C" long04="'" key05="V" long05=":" key06="B" long06=";" key07="N" long07="/" key08="M" long08="?" key09="126:c:8"/>
++					<row4 key01="126:layout3" key02="/" key03="420: " key04="." key05="126:action"/>
+ 					<keylabel key="0:layout1" text="Shift" resource="shift_fill"/>
+ 					<keylabel key="0:layout3" text="?123"/>
+ 				</layout2>
+ 				<layout3>
+-					<keysize height="161" width="108"/>
++					<keysize height="170" width="84"/>
+ 					<row1 key01="1" key02="2" key03="3" key04="4" key05="5" key06="6" key07="7" key08="8" key09="9" key10="0"/>
+ 					<row2 key01="@" key02="#" key03="$" key04="%" key05="&amp;" key06="*" key07="-" key08="+" key09="(" key10=")"/>
+-					<row3 key01="162:layout4" key02="!" key03="108:c:34" key04="'" key05=":" key06=";" key07="/" key08="?" key09="162:c:8"/>
+-					<row4 key01="162:layout1" key02="," key03="540: " key04="." key05="162:action"/>
++					<row3 key01="126:layout4" key02="!" key03="84:c:34" key04="'" key05=":" key06=";" key07="/" key08="?" key09="126:c:8"/>
++					<row4 key01="126:layout1" key02="," key03="420: " key04="." key05="126:action"/>
+ 					<keylabel key="0:layout1" text="ABC"/>
+ 					<keylabel key="0:layout4" text="~\{"/>
+ 				</layout3>
+ 				<layout4>
+-					<keysize height="161" width="108"/>
+-					<row1 key01="~" key02="`" key03="|" key04="108:" key05="108:" key06="108:" key07="%" key08="108:" key09="{" key10="}"/>
+-					<row2 key01="108:" key02="108:" key03="108:" key04="108:" key05="108:" key06="^" key07="_" key08="=" key09="[" key10="]"/>
+-					<row3 key01="162:layout3" key02="108:" key03="108:" key04="108:" key05="108:" key06="\" key07="&lt;" key08="&gt;" key09="162:c:8"/>
+-					<row4 key01="162:layout1" key02="108:c:34" key03="540: " key04="." key05="162:action"/>
++					<keysize height="170" width="84"/>
++					<row1 key01="~" key02="`" key03="|" key04="84:" key05="84:" key06="84:" key07="%" key08="84:" key09="{" key10="}"/>
++					<row2 key01="84:" key02="84:" key03="84:" key04="84:" key05="84:" key06="^" key07="_" key08="=" key09="[" key10="]"/>
++					<row3 key01="126:layout3" key02="84:" key03="84:" key04="84:" key05="84:" key06="\" key07="&lt;" key08="&gt;" key09="126:c:8"/>
++					<row4 key01="126:layout1" key02="84:c:34" key03="420: " key04="." key05="126:action"/>
+ 					<keylabel key="0:layout1" text="ABC"/>
+ 					<keylabel key="0:layout3" text="?123"/>
+ 				</layout4>
+@@ -1650,11 +1666,11 @@
+ 		<template name="keyboardnum">
+ 			<keyboard>
+ 				<condition var1="tw_hide_kb" var2="0"/>
+-				<placement x="0" y="%keyboard_y%" w="1080" h="644"/>
+-				<keymargin x="8" y="8"/>
+-				<background color="#111111"/>
+-				<key-alphanumeric color="#111111" font="keylabel" textcolor="#EEEEEE"/>
+-				<key-other color="#111111" font="keylabel-small" textcolor="#5b5b5bff"/>
++				<placement x="360" y="960" w="360" h="740"/>
++				<keymargin x="6" y="10"/>
++				<background color="#141414"/>
++				<key-alphanumeric color="#141414" font="keylabel" textcolor="#EEEEEE"/>
++				<key-other color="#141414" font="keylabel-small" textcolor="#5b5b5bff"/>
+ 				<longpress font="keylabel-longpress" textcolor="#5b5b5bff" x="12" y="0"/>
+ 				<keylabel key="0:c:8" text="Bksp" resource="backspace"/>
+ 				<keylabel key="0:action" text="Enter" resource="enter"/>
+@@ -1662,11 +1678,11 @@
+ 				<highlight color="%highlight_color%"/>
+ 				<capshighlight color="%highlight_color%"/>
+ 				<layout1>
+-					<keysize height="160" width="212"/>
+-					<row1 key01="225:" key02="1" key03="2" key04="3" key05="225:"/>
+-					<row2 key01="225:" key02="4" key03="5" key04="6" key05="225:"/>
+-					<row3 key01="225:" key02="7" key03="8" key04="9" key05="225:"/>
+-					<row4 key01="225:" key02="212:c:8" key03="0" key04="214:action" key05="225:"/>
++					<keysize height="185" width="120"/>
++					<row1 key01="1" key02="2" key03="3"/>
++					<row2 key01="4" key02="5" key03="6"/>
++					<row3 key01="7" key02="8" key03="9"/>
++					<row4 key01="120:c:8" key02="0" key03="120:action"/>
+ 				</layout1>
+ 			</keyboard>
+ 		</template>
+diff --git a/minuitwrp/events.cpp b/minuitwrp/events.cpp
+index 47c7ba4..07310ce 100644
+--- a/minuitwrp/events.cpp
++++ b/minuitwrp/events.cpp
+@@ -345,6 +345,12 @@ static void check_mouse(int fd, const char* deviceName)
+ 	if(has_mouse)
+ 		return;
+ 
++	if (deviceName && strcmp(deviceName, "sec_touchpad_pogo") == 0) {
++		LOGI("Found POGO touchpad '%s'\n", deviceName);
++		has_mouse = 1;
++		return;
++	}
++
+ 	unsigned long bit[EV_MAX][NBITS(KEY_MAX)];
+ 	memset(bit, 0, sizeof(bit));
+ 	ioctl(fd, EVIOCGBIT(0, EV_MAX), bit[0]);
+@@ -485,6 +491,53 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+     // This is used to ditch useless event handlers, like an accelerometer
+     if (e->ignored)     return 1;
+ 
++    // Translate Book Cover Keyboard touchpad (sec_touchpad_pogo) EV_ABS MT into relative mouse cursor events
++    if (strcmp(e->deviceName, "sec_touchpad_pogo") == 0) {
++        static int tp_has_x = 0, tp_has_y = 0;
++        static int tp_last_x = 0, tp_last_y = 0;
++        if (ev->type == EV_ABS) {
++            if (ev->code == ABS_MT_TRACKING_ID && ev->value == -1) {
++                tp_has_x = 0;
++                tp_has_y = 0;
++                return 1;
++            }
++            if (ev->code == ABS_MT_POSITION_X) {
++                if (tp_has_x) {
++                    int dx = ev->value - tp_last_x;
++                    tp_last_x = ev->value;
++                    ev->type = EV_REL;
++                    ev->code = REL_X;
++                    ev->value = dx * 2;
++                    return 0;
++                }
++                tp_last_x = ev->value;
++                tp_has_x = 1;
++                return 1;
++            }
++            if (ev->code == ABS_MT_POSITION_Y) {
++                if (tp_has_y) {
++                    int dy = ev->value - tp_last_y;
++                    tp_last_y = ev->value;
++                    ev->type = EV_REL;
++                    ev->code = REL_Y;
++                    ev->value = dy * 2;
++                    return 0;
++                }
++                tp_last_y = ev->value;
++                tp_has_y = 1;
++                return 1;
++            }
++            return 1;
++        }
++        if (ev->type == EV_KEY) {
++            if (ev->code == BTN_LEFT || ev->code == BTN_RIGHT) {
++                return 0;
++            }
++            return 1;
++        }
++        return 0;
++    }
++
+     if (ev->type == EV_REL && ev->code == REL_Z)
+     {
+         // This appears to be an accelerometer or another strange input device. It's not the touchscreen.
 diff --git a/minuitwrp/libminuitwrp_defaults.go b/minuitwrp/libminuitwrp_defaults.go
 index a09999d..9eb6fdf 100644
 --- a/minuitwrp/libminuitwrp_defaults.go
@@ -757,7 +1033,7 @@ index a09999d..9eb6fdf 100644
  }
  
 diff --git a/orscmd/Android.mk b/orscmd/Android.mk
-index 0000000..0000000 100644
+index f37424b..b9bc7ae 100644
 --- a/orscmd/Android.mk
 +++ b/orscmd/Android.mk
 @@ -13,7 +13,7 @@ LOCAL_SRC_FILES:= \
@@ -769,10 +1045,57 @@ index 0000000..0000000 100644
  LOCAL_MODULE_TAGS:= optional
  LOCAL_MODULE_CLASS := RECOVERY_EXECUTABLES
  LOCAL_PACK_MODULE_RELOCATIONS := false
+diff --git a/partitionmanager.cpp b/partitionmanager.cpp
+index a311808..b3cb600 100755
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -2232,8 +2232,21 @@ int TWPartitionManager::Decrypt_Device(string Password, int user_id) {
+ 
+ 	if (DataManager::GetIntValue(TW_IS_FBE)) {
+ #ifdef TW_INCLUDE_FBE
++		bool restored_decrypt = false;
++		TWPartition* data_part = Find_Partition_By_Path("/data");
++		if (data_part && !data_part->Is_Decrypted) {
++			std::string crypto_blkdev_str = android::base::GetProperty("ro.crypto.fs_crypto_blkdev", "");
++			if (!crypto_blkdev_str.empty() && TWFunc::Path_Exists(crypto_blkdev_str)) {
++				data_part->Decrypted_Block_Device = crypto_blkdev_str;
++				data_part->Is_Decrypted = true;
++				restored_decrypt = true;
++			}
++		}
+ 		if (!Mount_By_Path("/data", true))	// /data has to be mounted for FBE
+ 			return -1;
++		if (restored_decrypt && data_part) {
++			data_part->Decrypt_FBE_DE();
++		}
+ 
+ 		bool user_need_decrypt = false;
+ 		std::vector<users_struct>::iterator iter;
+diff --git a/twrp-functions.cpp b/twrp-functions.cpp
+index 6f20c75..754f7b3 100644
+--- a/twrp-functions.cpp
++++ b/twrp-functions.cpp
+@@ -653,7 +653,6 @@ int TWFunc::tw_reboot(RebootCommand command)
+ 		case rb_current:
+ 		case rb_system:
+ 			Update_Intent_File("s");
+-			sync();
+ 			check_and_run_script("/system/bin/rebootsystem.sh", "reboot system");
+ #ifdef ANDROID_RB_PROPERTY
+ 			return property_set(ANDROID_RB_PROPERTY, "reboot,");
 diff --git a/twrp.cpp b/twrp.cpp
-index 080ae85..f72fb33 100644
+index 080ae85..8112083 100644
 --- a/twrp.cpp
 +++ b/twrp.cpp
+@@ -214,7 +214,7 @@ static void process_recovery_mode(twrpAdbBuFifo* adb_bu_fifo, bool skip_decrypti
+ #ifdef TW_INCLUDE_CRYPTO
+ 	android::keystore::copySqliteDb();
+ #endif
+-	Decrypt_Page(skip_decryption, datamedia);
++	Decrypt_Page(true, datamedia);
+ 	PartitionManager.Output_Partition_Logging();
+ 	// Check for and load custom theme if present
+ 	TWFunc::check_selinux_support();
 @@ -263,9 +263,18 @@ static void process_recovery_mode(twrpAdbBuFifo* adb_bu_fifo, bool skip_decrypti
  	DataManager::SetValue("pb_device_name", std::string(encrypt_status));
  	DataManager::SetValue("pb_build", string(BUILD));
@@ -792,3 +1115,11 @@ index 080ae85..f72fb33 100644
  	if (DataManager::GetIntValue("tw_mtp_enabled")
  			&& !strcmp(mtp_crash_check, "0") && !crash_counter
  			&& (!DataManager::GetIntValue(TW_IS_ENCRYPTED) || DataManager::GetIntValue(TW_IS_DECRYPTED))) {
+@@ -344,7 +353,6 @@ static void process_recovery_mode(twrpAdbBuFifo* adb_bu_fifo, bool skip_decrypti
+ 
+ static void reboot() {
+ 	gui_msg(Msg("rebooting=Rebooting..."));
+-	TWFunc::Update_Log_File();
+ 	string Reboot_Arg;
+ 	DataManager::GetValue("tw_reboot_arg", Reboot_Arg);
+ 	if (Reboot_Arg == "recovery")

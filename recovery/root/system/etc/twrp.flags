@@ -33,4 +33,5 @@
 /preloader	    emmc		/dev/block/bootdevice/by-name/bootloader
 
 # Removable storage
+/external_sd	auto		/dev/block/mmcblk1p1	/dev/block/mmcblk1	flags=display="MicroSD Card";storage;wipeingui;removable
 /usb-otg	vfat		/dev/block/sdg1	/dev/block/sdg			flags=display="USB-OTG";storage;wipeingui;removable

@@ -1,0 +1,105 @@
+# Decryption services for Samsung Galaxy Tab S9 Ultra 5G (gts9u / kalama / SM8550)
+# Uses AIDL KeyMint v2 (Samsung skeymint), StrongBox Keymaster 4.0,
+# HIDL Gatekeeper 1.0, and QSEECom over /dev/smcinvoke directly from /vendor_mnt
+# (keeping /vendor untouched so recovery's /vendor/etc/vintf/manifest.xml stays intact).
+
+on fs
+    chmod 0660 /dev/smcinvoke
+    chown system drmrpc /dev/smcinvoke
+    chmod 0660 /dev/qseecom
+    chown system drmrpc /dev/qseecom
+    chmod 0664 /dev/ion
+    chown system system /dev/ion
+    chmod 0660 /dev/dma_heap/qcom,qseecom
+    chown system drmrpc /dev/dma_heap/qcom,qseecom
+    chmod 0660 /dev/dma_heap/qcom,qseecom-ta
+    chown system drmrpc /dev/dma_heap/qcom,qseecom-ta
+    mkdir /vendor/firmware_mnt 0755 root root
+    mkdir /vendor_mnt 0755 root root
+    mkdir /vendor/lib64 0755 root root
+    mkdir /vendor/lib64/hw 0755 root root
+    wait /dev/block/bootdevice/by-name/apnhlos
+    mount vfat /dev/block/bootdevice/by-name/apnhlos /vendor/firmware_mnt ro
+
+on boot
+    write /sys/devices/virtual/sec/sec_keypad/block_pogo_keyboard 0
+
+on post-fs
+    mkdir /mnt/vendor/efs/DAK 0775 system system
+    chown system system /mnt/vendor/efs/DAK/gakkeybox
+    chmod 0644 /mnt/vendor/efs/DAK/gakkeybox
+
+on property:ro.crypto.state=encrypted && property:ro.crypto.type=file
+    install_keyring
+    setprop crypto.ready 1
+
+on property:crypto.ready=1 && property:hwservicemanager.ready=true
+    wait /dev/block/mapper/vendor 5
+    mount ext4 /dev/block/mapper/vendor /vendor_mnt ro
+    mount erofs /dev/block/mapper/vendor /vendor_mnt ro
+    mount none /vendor_mnt/lib64/hw /vendor/lib64/hw bind
+    exec_start prepdecrypt_gts9u
+    start vendor.qseecomd
+    start vendor.keymint-default
+    start vendor.keymaster-sb-4-0
+    start vendor.gatekeeper-1-0
+
+on property:twrp.all.users.decrypted=true
+    setprop crypto.ready 0
+    stop vendor.gatekeeper-1-0
+    stop vendor.keymaster-sb-4-0
+    stop vendor.keymint-default
+    stop vendor.qseecomd
+
+service prepdecrypt_gts9u /system/bin/sh /system/bin/prepdecrypt_gts9u.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service vendor.qseecomd /vendor_mnt/bin/qseecomd
+    socket notify-topology stream 660 system drmrpc
+    user root
+    group root drmrpc
+    setenv LD_LIBRARY_PATH /vendor_mnt/lib64:/vendor_mnt/lib:/system/lib64:/system/lib
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service vendor.keymint-default /vendor_mnt/bin/hw/android.hardware.security.keymint-service
+    user root
+    group root system drmrpc
+    setenv LD_LIBRARY_PATH /vendor_mnt/lib64:/vendor_mnt/lib:/system/lib64:/system/lib
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service vendor.keymaster-sb-4-0 /vendor_mnt/bin/hw/android.hardware.keymaster@4.0-strongbox-service-qti
+    user root
+    group root system drmrpc
+    setenv LD_LIBRARY_PATH /vendor_mnt/lib64:/vendor_mnt/lib:/system/lib64:/system/lib
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /vendor_mnt/bin/hw/android.hardware.gatekeeper@1.0-service
+    user root
+    group root system 5678
+    setenv LD_LIBRARY_PATH /vendor_mnt/lib64:/vendor_mnt/lib:/system/lib64:/system/lib
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service keystore_auth /system/bin/keystore_auth
+    oneshot
+    user system
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service keystore2 /system/bin/keystore2 /tmp/misc/keystore
+    user root
+    group root drmrpc readproc log
+    disabled
+    seclabel u:r:recovery:s0
