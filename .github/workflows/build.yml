@@ -12,6 +12,7 @@ on:
     branches:
       - android-12.1
       - main
+      - test
 
 permissions:
   contents: write

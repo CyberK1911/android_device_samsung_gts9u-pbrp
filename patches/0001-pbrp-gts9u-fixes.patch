@@ -146,10 +146,30 @@ diff --git a/gui/theme/common/portrait.xml b/gui/theme/common/portrait.xml
 index 46749fe..0dafb42 100644
 --- a/gui/theme/common/portrait.xml
 +++ b/gui/theme/common/portrait.xml
-@@ -385,6 +385,27 @@
+@@ -385,6 +385,47 @@
  			</text>
  
  			<!-- Buttons -->
++			<button>
++				<condition var1="pb_charging_on" var2="0"/>
++				<placement x="440" y="%row3abc_header_y%"/>
++				<image resource="button_charge_off_small"/>
++				<actions>
++					<action function="set">pb_charging_on=1</action>
++					<action function="cmd">/system/bin/toggle_charging.sh 1</action>
++				</actions>
++			</button>
++
++			<button>
++				<condition var1="pb_charging_on" var2="1"/>
++				<placement x="440" y="%row3abc_header_y%"/>
++				<image resource="button_charge_on_small"/>
++				<actions>
++					<action function="set">pb_charging_on=0</action>
++					<action function="cmd">/system/bin/toggle_charging.sh 0</action>
++				</actions>
++			</button>
++
 +			<button style="main_button_back">
 +				<placement x="540" y="%row3abc_header_y%"/>
 +				<text>Menu</text>
@@ -174,7 +194,7 @@ index 46749fe..0dafb42 100644
  			<button>
  				<highlight color="%highlight_color%"/>
  				<font resource="font_pb" color="%text_button_color%"/>
-@@ -1509,7 +1530,7 @@
+@@ -1509,7 +1550,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -183,7 +203,7 @@ index 46749fe..0dafb42 100644
  			</image>
  
  			<image>
-@@ -1625,7 +1646,7 @@
+@@ -1625,7 +1666,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -192,7 +212,7 @@ index 46749fe..0dafb42 100644
  			</image>
  
  			<partitionlist>
-@@ -1707,7 +1728,7 @@
+@@ -1707,7 +1748,7 @@
  
  			<image>
  				<image resource="selected_tab"/>
@@ -201,7 +221,7 @@ index 46749fe..0dafb42 100644
  			</image>
  
  			<text>
-@@ -3595,8 +3616,7 @@
+@@ -3595,8 +3636,7 @@
  			<listbox style="advanced_listbox">
  				<placement x="%indent%" y="%row2a_y%" w="%content_width%" h="%listbox_advanced_height%"/>
  
@@ -211,7 +231,7 @@ index 46749fe..0dafb42 100644
  					<actions>
  						<action function="set">tw_back=fastbootreboot</action>
  						<action function="set">tw_action=reboot</action>
-@@ -4125,7 +4145,7 @@
+@@ -4125,7 +4165,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -220,7 +240,7 @@ index 46749fe..0dafb42 100644
  			</image>
  
  			<listbox style="scrolllist">
-@@ -4226,7 +4246,7 @@
+@@ -4226,7 +4266,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -229,7 +249,7 @@ index 46749fe..0dafb42 100644
  			</image>
  
  			<listbox>
-@@ -4343,7 +4363,7 @@
+@@ -4343,7 +4383,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -238,7 +258,7 @@ index 46749fe..0dafb42 100644
  			</image>
  
  			<button>
-@@ -4422,7 +4442,7 @@
+@@ -4422,7 +4462,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -247,7 +267,7 @@ index 46749fe..0dafb42 100644
  			</image>
  
  			<text style="text_m">
-@@ -4480,7 +4500,7 @@
+@@ -4480,7 +4520,7 @@
  
  			<image>
  				<image resource="selected_bar"/>
@@ -256,7 +276,34 @@ index 46749fe..0dafb42 100644
  			</image>
  
  			<text style="text_pb">
-@@ -6173,7 +6193,7 @@
+@@ -5116,6 +5156,26 @@
+ 				<image resource="button_torch_on"/>
+ 				<action function="flashlight" />
+ 			</button>
++
++			<button>
++				<condition var1="pb_charging_on" var2="0"/>
++				<placement x="%row4_header_y%" y="1120" />
++				<image resource="button_charge_off"/>
++				<actions>
++					<action function="set">pb_charging_on=1</action>
++					<action function="cmd">/system/bin/toggle_charging.sh 1</action>
++				</actions>
++			</button>
++
++			<button>
++				<condition var1="pb_charging_on" var2="1"/>
++				<placement x="%row4_header_y%" y="1120" />
++				<image resource="button_charge_on"/>
++				<actions>
++					<action function="set">pb_charging_on=0</action>
++					<action function="cmd">/system/bin/toggle_charging.sh 0</action>
++				</actions>
++			</button>
+ 
+ 			<text style="text_m">
+ 				<condition var1="tw_busy" op="!=" var2="0"/>
+@@ -6173,7 +6233,7 @@
  			</text>
  
  			<input>
@@ -265,7 +312,7 @@ index 46749fe..0dafb42 100644
  				<text>%tw_crypto_display%</text>
  				<data name="tw_crypto_password" mask="*" maskvariable="tw_crypto_display"/>
  				<restrict minlen="1" maxlen="254"/>
-@@ -6181,28 +6201,28 @@
+@@ -6181,28 +6241,28 @@
  			</input>
  
  			<fill color="%accent_color2%">
@@ -299,7 +346,7 @@ index 46749fe..0dafb42 100644
  				<text>{@sel_lang_btn=Select Language}</text>
  				<action function="overlay">select_language</action>
  			</button>
-@@ -6311,7 +6331,7 @@
+@@ -6311,7 +6371,7 @@
  			</text>
  
  			<input>
@@ -308,7 +355,7 @@ index 46749fe..0dafb42 100644
  				<text>%tw_crypto_display%</text>
  				<data name="tw_crypto_password" mask="*" maskvariable="tw_crypto_display"/>
  				<restrict minlen="1" maxlen="254"/>
-@@ -6319,28 +6339,28 @@
+@@ -6319,28 +6379,28 @@
  			</input>
  
  			<fill color="%accent_color%">
@@ -342,7 +389,7 @@ index 46749fe..0dafb42 100644
  				<text>{@sel_lang_btn=Select Language}</text>
  				<action function="overlay">select_language</action>
  			</button>
-@@ -6568,6 +6588,158 @@
+@@ -6568,6 +6628,158 @@
  			</action>
  		</page>
  
@@ -501,7 +548,7 @@ index 46749fe..0dafb42 100644
  		<page name="fastboot">
  			<template name="page"/>
  
-@@ -6582,7 +6754,7 @@
+@@ -6582,7 +6794,7 @@
  
  			<button style="main_button_half_height">
  				<condition var1="tw_enable_fastboot" op="=" var2="1" />
@@ -510,7 +557,7 @@ index 46749fe..0dafb42 100644
  				<text>{@enable_adb=Enable ADB}</text>
  				<actions>
  					<action function="enableadb"/>
-@@ -6593,7 +6765,7 @@
+@@ -6593,7 +6805,7 @@
  
  			<button style="main_button_half_height">
  				<condition var1="tw_enable_adb" op="=" var2="1" />
@@ -519,7 +566,7 @@ index 46749fe..0dafb42 100644
  				<text>{@enable_fastboot=Enable Fastboot}</text>
  				<actions>
  					<action function="enablefastboot"/>
-@@ -6603,7 +6775,23 @@
+@@ -6603,7 +6815,23 @@
  			</button>
  
  			<button style="main_button_half_height">
@@ -721,7 +768,15 @@ index aae11fd..f66b542 100755
  		<image name="progress_full" filename="progress_fill" retainaspect="1"/>
  		<image name="slider_used" filename="slider_used" retainaspect="1"/>
  		<image name="slider_touch" filename="slider_touch" retainaspect="1"/>
-@@ -135,15 +135,15 @@
+@@ -131,19 +131,23 @@
+ 		<image name="main_button_themes" filename="main_button_themes" retainaspect="1"/>
+ 		<image name="button_torch_on" filename="button_torch_on" retainaspect="1"/>
+ 		<image name="button_torch_off" filename="button_torch_off" retainaspect="1"/>
++		<image name="button_charge_on" filename="button_charge_on" retainaspect="1"/>
++		<image name="button_charge_off" filename="button_charge_off" retainaspect="1"/>
++		<image name="button_charge_on_small" filename="button_charge_on_small" retainaspect="1"/>
++		<image name="button_charge_off_small" filename="button_charge_off_small" retainaspect="1"/>
+ 		<image name="main_button_pbrp_about" filename="main_button_pbrp_about" retainaspect="1"/>
  		<image name="main_button_pbrp_custom" filename="main_button_pbrp_custom" retainaspect="1"/>
  		<image name="main_button_pbrp_tools" filename="main_button_pbrp_tools" retainaspect="1"/>
  		<image name="main_button_reloadtheme" filename="main_button_reloadtheme" retainaspect="1"/>
@@ -740,7 +795,15 @@ index aae11fd..f66b542 100755
  		<image name="selected_bar" filename="selection_bar" retainaspect="1" />
  		<image name="usb_mounted" filename="usb_mounted" retainaspect="1" />
  		<image name="ellipse" filename="ellipse" retainaspect="1" />
-@@ -221,12 +221,12 @@
+@@ -168,6 +172,7 @@
+ 	</resources>
+ 
+ 	<variables>
++		<variable name="pb_charging_on" value="1"/>
+ 		<!-- Coordinates -->
+ 		<variable name="x" value="0"/>
+ 		<variable name="y" value="0"/>
+@@ -221,12 +226,12 @@
  
  		<variable name="action_complete_logo_x" value="45"/>
  
@@ -756,7 +819,7 @@ index aae11fd..f66b542 100755
  
  		<variable name="partitionoptions_text_pb_x" value="100"/>
  		<variable name="partitionoptions_text_install_x" value="100"/>
-@@ -252,15 +252,15 @@
+@@ -252,15 +257,15 @@
  		<variable name="reboot_text_sub_header_x_200" value="200"/>
  		<variable name="reboot_text_sub_header_x_300" value="300"/>
  
@@ -776,7 +839,7 @@ index aae11fd..f66b542 100755
  		
  		<variable name="copylog_main_button_log_x" value="45"/>
  		
-@@ -486,6 +486,7 @@
+@@ -486,6 +491,7 @@
  		<variable name="tw_theme_path" value="/sdcard/PBRP/theme" persist="1"/>
  		<variable name="tw_fonts_path" value="/sdcard/PBRP/fonts" persist="1"/>
  		<variable name="color_theme_change" value="0" persist="1"/>
@@ -784,7 +847,7 @@ index aae11fd..f66b542 100755
  		<variable name="change_fonts" value="0" persist="1"/>
  		<variable name="aromafm" value="0" persist="1"/>
  		<variable name="tw_selectttf" value="0" persist="1"/>
-@@ -1522,31 +1523,46 @@
+@@ -1522,31 +1528,46 @@
  				<image resource="main_button_black3"/>
  				<placement x="%indent%" y="%row1_y%"/>
  			</image>
@@ -841,7 +904,7 @@ index aae11fd..f66b542 100755
  		</template>
  		<template name="console">
  			<console>
-@@ -1597,8 +1613,8 @@
+@@ -1597,8 +1618,8 @@
  		<template name="keyboardtemplate">
  			<keyboard>
  				<condition var1="tw_hide_kb" var2="0"/>
@@ -852,7 +915,7 @@ index aae11fd..f66b542 100755
  				<background color="#7F000000"/>
  				<key-alphanumeric color="#7F000000" font="keylabel" textcolor="%text_main_button_color%"/>
  				<key-other color="#7F000000" font="keylabel-small" textcolor="#5b5b5bff"/>
-@@ -1609,38 +1625,38 @@
+@@ -1609,38 +1630,38 @@
  				<highlight color="%highlight_color%"/>
  				<capshighlight color="%highlight_color%"/>
  				<layout1>
@@ -907,7 +970,7 @@ index aae11fd..f66b542 100755
  					<keylabel key="0:layout1" text="ABC"/>
  					<keylabel key="0:layout3" text="?123"/>
  				</layout4>
-@@ -1650,11 +1666,11 @@
+@@ -1650,11 +1671,11 @@
  		<template name="keyboardnum">
  			<keyboard>
  				<condition var1="tw_hide_kb" var2="0"/>
@@ -924,7 +987,7 @@ index aae11fd..f66b542 100755
  				<longpress font="keylabel-longpress" textcolor="#5b5b5bff" x="12" y="0"/>
  				<keylabel key="0:c:8" text="Bksp" resource="backspace"/>
  				<keylabel key="0:action" text="Enter" resource="enter"/>
-@@ -1662,11 +1678,11 @@
+@@ -1662,11 +1683,11 @@
  				<highlight color="%highlight_color%"/>
  				<capshighlight color="%highlight_color%"/>
  				<layout1>
